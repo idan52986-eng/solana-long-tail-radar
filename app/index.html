@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Long Tail Radar — CoinGecko data, live</title>
+<meta name="description" content="Live analytics for Solana's long tail: trending pools, launchpad survival, narrative rotation, tokenized stocks, wallet watch and a daily recap — powered by CoinGecko API.">
+<link rel="stylesheet" href="styles.css">
+<script src="chart.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div>
+      <h1>◎ Solana Long Tail Radar</h1>
+      <p class="subtitle">What is actually happening in Solana's long tail — live from CoinGecko API</p>
+    </div>
+    <div class="topbar-actions">
+      <span id="updated" class="updated">Loading…</span>
+      <button id="refreshBtn" type="button">↻ Refresh</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="error" class="error hidden"></section>
+
+  <section class="stats" id="stats">
+    <div class="stat"><span class="label">SOL price</span><strong id="statSol">—</strong><span class="sub" id="statSolChg"></span></div>
+    <div class="stat"><span class="label">Global crypto mcap</span><strong id="statGlobal">—</strong><span class="sub" id="statGlobalVol"></span></div>
+    <div class="stat"><span class="label">New pools sampled</span><strong id="statNew">—</strong><span class="sub" id="statSurvival"></span></div>
+    <div class="stat"><span class="label">Trending pools tracked</span><strong id="statTrending">—</strong><span class="sub">GeckoTerminal · Solana</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>🔥 Trending Solana pools</h2>
+    <p class="hint">Live from GeckoTerminal (CoinGecko onchain). Click a row for the 30-day chart.</p>
+    <div class="table-wrap">
+      <table id="trendingTable">
+        <thead><tr>
+          <th>Pool</th><th>DEX</th><th>Price</th><th>24h</th>
+          <th>Vol 24h</th><th>Liquidity</th><th>Txns 24h</th><th>Age</th>
+        </tr></thead>
+        <tbody><tr><td colspan="8">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="poolDetailPanel">
+    <h2>📈 Pool detail</h2>
+    <p class="hint" id="poolDetailHint">Select a trending pool above to see its 30-day OHLCV chart.</p>
+    <div class="chart-box"><canvas id="poolChart" height="120"></canvas></div>
+  </section>
+
+  <section class="panel">
+    <h2>🧪 Launchpad survival study</h2>
+    <p class="hint">Do new Solana tokens keep their liquidity? Computed live from the latest
+      new pools — share still holding reserve above $1k / $10k, bucketed by pool age.
+      <span id="survivalMethod" class="method"></span></p>
+    <div class="table-wrap">
+      <table id="survivalTable">
+        <thead><tr>
+          <th>Pool age</th><th>Pools sampled</th><th>Alive &gt; $1k reserve</th>
+          <th>Alive &gt; $10k reserve</th><th>Median reserve</th>
+        </tr></thead>
+        <tbody><tr><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="hint">Most new pools by DEX: <span id="topDexes">—</span></p>
+    <h3>Newest pools</h3>
+    <div class="table-wrap">
+      <table id="newTable">
+        <thead><tr>
+          <th>Pool</th><th>DEX</th><th>Price</th><th>24h</th>
+          <th>Liquidity</th><th>FDV</th><th>Age</th>
+        </tr></thead>
+        <tbody><tr><td colspan="7">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>🔄 Narrative rotation</h2>
+    <p class="hint">Which Solana narratives are gaining market share? 24h market-cap change by
+      CoinGecko category (live).</p>
+    <div class="chart-box"><canvas id="narrativeChart" height="140"></canvas></div>
+    <div class="table-wrap">
+      <table id="categoryTable">
+        <thead><tr><th>Narrative</th><th>Market cap</th><th>24h</th><th>Volume 24h</th></tr></thead>
+        <tbody><tr><td colspan="4">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>🏦 Tokenized stocks &amp; RWA on Solana</h2>
+    <p class="hint">Tokenized real-world assets by market cap, live from CoinGecko markets.
+      Category is discovered from the live category list — <span id="rwaCategory">—</span></p>
+    <div class="table-wrap">
+      <table id="rwaTable">
+        <thead><tr><th>Asset</th><th>Price</th><th>24h</th><th>Market cap</th><th>Volume 24h</th></tr></thead>
+        <tbody><tr><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>👛 Wallet watch</h2>
+    <p class="hint">Paste any Solana address. SOL balance comes from public Solana RPC;
+      SPL token holdings are priced live via GeckoTerminal. Read-only — nothing is
+      signed, nothing leaves your browser except the address lookup.</p>
+    <form id="walletForm" class="wallet-form">
+      <input id="walletInput" type="text" placeholder="Solana address, e.g. DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK"
+             autocomplete="off" spellcheck="false">
+      <button type="submit">Check wallet</button>
+    </form>
+    <div id="walletResult"></div>
+  </section>
+
+  <section class="panel">
+    <h2>📰 Daily market recap</h2>
+    <p class="hint">Auto-written from today's live data — biggest movers, new-pool survival,
+      narrative rotation. Every figure traces back to the data above.</p>
+    <div class="recap-actions">
+      <button id="recapBtn" type="button">Generate today's recap</button>
+      <button id="copyRecapBtn" type="button" disabled>Copy recap</button>
+      <button id="copyThreadBtn" type="button" disabled>Copy as X thread</button>
+    </div>
+    <pre id="recapText" class="recap">Press “Generate today's recap”.</pre>
+  </section>
+
+  <section class="panel">
+    <h2>🔎 Trending coins (CoinGecko search)</h2>
+    <ol id="trendingCoins" class="coin-list"><li>Loading…</li></ol>
+  </section>
+
+  <footer class="footer">
+    <p>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>
+      (CoinGecko markets/categories/trending + GeckoTerminal onchain pools) and public Solana RPC.
+      Built for the Long Tail hackathon (Superteam × CoinGecko API), Dec 2026. Not financial advice.</p>
+    <p>Source: see README.md in the repo. Runs with no API key; set <code>COINGECKO_API_KEY</code>
+      to unlock the CoinGecko onchain endpoints and higher limits.</p>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
